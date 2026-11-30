@@ -17,11 +17,10 @@ from dotenv import load_dotenv
 from bike_api import SAMPLE_KEY, BikeApiError, fetch_stations, search, summarize
 
 # ===================== 학생이 바꿔 볼 값 =====================
-APP_TITLE = "지금 따릉이 남은 대여소 찾기"
+APP_TITLE = "현재 대여가능 따릉이 대여소"
 APP_LIMITS = [
-    "남은 자전거 수는 서울시가 공개한 실시간 값이며, 화면을 연 뒤에도 계속 바뀐다.",
-    "이 화면의 숫자는 AI 예측값이 아니라 서울시 API의 응답값이다.",
-    "대여소에 도착했을 때 자전거가 있다는 보장은 없다.",
+    "현재 남은 자전거 수는 서울시가 공개한 실시간 API의 응답값이다.",
+    "대여소에 도착했을 때 이미 누군가가 대여해갔을 수 있다.",
 ]
 # ============================================================
 
@@ -51,7 +50,9 @@ if key == SAMPLE_KEY:
 
 word = st.text_input("대여소 이름 검색 (예: 합정역)", help="대여소 이름만 적는다. 이름·전화번호 같은 개인정보는 적지 않는다.")
 found = search(df, word)
-
+show_empty = st.checkbox("남은 자전거가 0대인 대여소만 보기")
+if show_empty:
+    found = found[found["남은 자전거"] == 0]
 cols = st.columns(3)
 for col, (label, value) in zip(cols, summarize(found).items()):
     col.metric(label, value)
